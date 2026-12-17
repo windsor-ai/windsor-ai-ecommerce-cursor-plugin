@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "windsor-ecommerce": {
+      "url": "https://mcp.windsor.ai/ecommerce/"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+---
+name: ecommerce-manage
+description: Make confirmed changes on Shopify, Amazon Seller Central, WooCommerce, Klaviyo and Google Merchant Center through Windsor.ai - update Shopify products and inventory and fulfill orders; update Amazon listings; update WooCommerce products and order status, add order notes and create coupons; create Klaviyo flows and change a flow's status; add, update and delete Google Merchant Center products and create API data sources. BigCommerce is read-only. Use when the user wants to update, create, fulfill, publish or delete something in a store or feed. Always read first, confirm the exact change, then execute. Do not use for reporting only.
+---
+
+# Manage e-commerce
+
+Make confirmed changes on connected stores and feeds through Windsor.ai. Write actions exist on Shopify (`shopify`), Amazon Seller Central (`amazon_sp`), WooCommerce (`woocommerce`), Klaviyo (`klaviyo`) and Google Merchant Center (`google_merchant`). BigCommerce (`bigcommerce`) is read-only. The exact set is whatever `list_actions` returns for the connector; never assume an action exists. The shopify, amazon-seller-central, woocommerce, klaviyo and google-merchant-center skills list each platform's actions.
+
+## Non-negotiable contract
+- Every write follows read, propose, confirm, execute. Never call `execute_action` without an explicit yes to the specific change.
+- Do not improvise a write with a different tool. If `list_actions` has no matching action, say so and offer the dashboard link from `get_windsor_login_url`.
+- One change per confirmation. For a batch, list every item and get one explicit approval for the exact list.
+
+## Workflow
+1. Call `get_connectors` to find the store or feed; ask if several match.
+2. Resolve the target with a `get_data` read (name plus id fields) so the change points at an id, not a name.
+3. Call `list_actions` for the connector and build the params from the returned JSON schema.
+4. Show the item, its id, the old and new values, and ask for confirmation.
+5. After an explicit yes, call `execute_action` once and report the result.
+
+## Rules that prevent wrong writes
+- Prices and stock are absolute values. To raise a price by 10 percent, read the current price, compute the new amount and set that.
+- Say when a change reaches customers: a fulfilled Shopify order can send a shipping email, a WooCommerce status change or customer note can email the customer, and a Klaviyo flow set to live starts sending.
+- Deleting a Google Merchant Center product removes it from Shopping ads and free listings; name the product and its id in the confirmation.
+- If `execute_action` reports that write actions are not enabled for the account, send the user to https://onboard.windsor.ai/app/settings/account to turn them on, then retry after they confirm.
+- If it reports a missing permission, hand off to /ecommerce-get-started to reconnect the account.
+
+## Hand-offs
+- Reporting, rankings, comparisons, trends -> /ecommerce-insights
+- Connecting or reconnecting an account -> /ecommerce-get-started
+
+## Answer with evidence
+State what changed, in which store and item, and the value before and after. Never claim a change succeeded without the `execute_action` result.
